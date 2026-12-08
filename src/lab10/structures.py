@@ -1,88 +1,79 @@
 from collections import deque
-from typing import Any
 
-def stack_push(st: list, item: Any) -> None:
-    """Помещает элемент на вершину стека."""
-    st.append(item)
 
-def stack_pop(st: list) -> Any:
-    """Извлекает элемент с вершины стека и возвращает его."""
-    if stack_is_empty(st):
-        raise IndexError("Стек пуст, невозможно извлечь элемент.")
-    return st.pop()
+class Stack:
+    def __init__(self):
+        self._data = []
 
-def stack_peek(st: list) -> Any | None:
-    """Возвращает элемент с вершины стека, не удаляя его."""
-    if stack_is_empty(st):
-        return None
-    return st[-1]
+    def push(self, item):
+        self._data.append(item)
 
-def stack_is_empty(st: list) -> bool:
-    """Проверяет, пуст ли стек."""
-    return len(st) == 0
+    def pop(self):
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        return self._data.pop()
 
-def queue_enqueue(q: deque, item: Any) -> None:
-    """Добавляет элемент в конец очереди."""
-    q.append(item)
+    def peek(self):
+        if self.is_empty():
+            return None
+        return self._data[-1]
 
-def queue_dequeue(q: deque) -> Any:
-    """Извлекает элемент из начала очереди и возвращает его."""
-    if queue_is_empty(q):
-        raise IndexError("Очередь пуста, невозможно извлечь элемент.")
-    return q.popleft()
+    def is_empty(self) -> bool:
+        return not self._data
 
-def queue_peek(q: deque) -> Any | None:
-    """Возвращает элемент из начала очереди, не удаляя его."""
-    if queue_is_empty(q):
-        return None
-    return q[0]
 
-def queue_is_empty(q: deque) -> bool:
-    """Проверяет, пуста ли очередь."""
-    return len(q) == 0
+class Queue:
+    def __init__(self):
+        self._data = deque()
+
+    def enqueue(self, item):
+        self._data.append(item)
+
+    def dequeue(self):
+        if self.is_empty():
+            raise IndexError("dequeue from empty queue")
+        return self._data.popleft()
+
+    def peek(self):
+        if self.is_empty():
+            return None
+        return self._data[0]
+
+    def is_empty(self) -> bool:
+        return not self._data
+
 
 def is_balanced(s: str) -> bool:
-    """Проверяет, сбалансированы ли скобки в строке."""
+    """Проверка правильности скобочной последовательности (), [], {}."""
     stack = []
-    open_brackets = {'(': '(', '[': '[', '{': '{'}
-    close_brackets = {')': '(', ']': '[', '}': '{'}
-    for bracket in s:
-        if bracket in open_brackets:
-            stack_push(stack, bracket)
-        elif bracket in close_brackets:
-            open_bracket = stack_peek(stack)
-            if close_brackets[bracket] == open_bracket:
-                stack_pop(stack)
-            else:
-                raise ValueError("Строка не является последовательностью скобок.")
-    return stack_is_empty(stack)
+    pairs = {')': '(', ']': '[', '}': '{'}
+    for char in s:
+        if char in '([{':
+            stack.append(char)
+        elif char in ')]}':
+            if not stack or stack.pop() != pairs[char]:
+                return False
+    return len(stack) == 0
 
+
+# --- БЛОК ДЛЯ ПРОВЕРКИ ---
 if __name__ == "__main__":
-    print("Создаём стек")
-    st = []
-    stack_push(st, 'one')
-    stack_push(st, 'two')
-    stack_push(st, 'three')
-    print(f'После добавления элементов: {st}')
-    print(f'stack_pop: {stack_pop(st)}. Стек: {st}')
-    print(f'stack_peek: {stack_peek(st)}. Стек: {st}')
-    print(f'stack_is_empty: {stack_is_empty(st)}.')
-    print()
+    print("=== ТЕСТ СТЕКА ===")
+    s = Stack()
+    s.push(10)
+    s.push(20)
+    print(f"Верхний элемент: {s.peek()}") 
+    print(f"Извлечен: {s.pop()}")         
+    print(f"Стек пуст? {s.is_empty()}")   
 
-    print("Создаём очередь")
-    q = deque()
-    queue_enqueue(q, 'one')
-    queue_enqueue(q, 'two')
-    queue_enqueue(q, 'three')
-    print(f'После добавления элементов: {q}')
-    print(f'queue_dequeue: {queue_dequeue(q)}. Очередь: {q}')
-    print(f'queue_peek: {queue_peek(q)}. Очередь: {q}')
-    print(f'queue_is_empty: {queue_is_empty(q)}.')
-    print()
+    print("\n=== ТЕСТ ОЧЕРЕДИ ===")
+    q = Queue()
+    q.enqueue('A')
+    q.enqueue('B')
+    print(f"Первый в очереди: {q.peek()}") 
+    print(f"Извлечен: {q.dequeue()}")      
+    print(f"Очередь пуста? {q.is_empty()}") 
 
-    brackets_strings = ["([]{})", "([)]", "((", "", "a(b)c", ")("]
-    for s in brackets_strings:
-        try:
-            print(f'Строка: "{s}". Сбалансированы ли скобки? {is_balanced(s)}')
-        except ValueError as e:
-            print(f'Строка: "{s}". Ошибка: {e}')
+    print("\n=== ТЕСТ СКОБОК ===")
+    print(f"Строка '([{{}}])' правильная? {is_balanced('([{}])')}") 
+    print(f"Строка '([)]' правильная? {is_balanced('([)]')}")     
