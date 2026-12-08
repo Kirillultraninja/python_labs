@@ -1,56 +1,49 @@
 import timeit
+import csv
+import os
 from collections import deque
-from src.lab10.linked_list import SinglyLinkedList
+from src.lab10.linked_list import ll_prepend
 
-
-def pop_list(lst: list) -> None:
-    for _ in range(len(lst)):
-        lst.pop(0)
-
-
-def pop_deque(dq: deque) -> None:
-    for _ in range(len(dq)):
-        dq.popleft()
-
-
-def insert_list(n: int) -> None:
-    lst = []
-    for i in range(n):
-        lst.insert(0, i)
-
-
-def prepend_ll(n: int) -> None:
-    ll = SinglyLinkedList()
-    for i in range(n):
-        ll.prepend(i)
-
-
-def timing(prepare, run, repeats: int = 1) -> float:
-    best = None
-    for _ in range(repeats):
-        data = prepare()
-        t = timeit.timeit(lambda: run(data), number=1)
-        if best is None or t < best:
-            best = t
-    return best
-
-
-def main() -> None:
-    csv_rows = []
-    for n in [10_000, 100_000]:
-        t_list = timing(lambda: list(range(n)), pop_list)
-        t_deque = timing(lambda: deque(range(n)), pop_deque, repeats=5)
-        csv_rows.append(("queue_pop_front", n, f"{t_list:.6f}", f"{t_deque:.6f}", f"{t_list / t_deque:.1f}"))
-
-        t_list = timing(lambda: n, insert_list)
-        t_ll = timing(lambda: n, prepend_ll, repeats=5)
-        csv_rows.append(("insert_front", n, f"{t_list:.6f}", f"{t_ll:.6f}", f"{t_list / t_ll:.1f}"))
-
-    print(f"| {'Operation':<16} | {'Length':<8} | {'list':<10} | {'deque/LL':<10} | {'Ratio':<5} |")
-    print("—" * 64)
-    for operation, n, t_list, t_other, ratio in csv_rows:
-        print(f"| {operation:<16} | {n:<8} | {t_list:<10} | {t_other:<10} | {ratio:<5} |")
-
+def main():
+    os.makedirs("data/lab10", exist_ok=True)
+    results = []
+    
+    for n in (10_000, 100_000):
+        # 1. Очередь: list.pop(0) vs deque.popleft()
+        lst_q = list(range(n))
+        t_list_q = timeit.timeit(lambda: lst_q.pop(0), number=n)
+        
+        dq = deque(range(n))
+        t_deque = timeit.timeit(lambda: dq.popleft(), number=n)
+        
+        results.append(("queue_pop", n, t_list_q, t_deque, t_list_q / t_deque if t_deque else 0))
+        
+        # 2. Вставка в начало: list.insert(0) vs ll_prepend
+        def bench_list_insert():
+            lst = []
+            for i in range(n):
+                lst.insert(0, i)
+        t_list_p = timeit.timeit(bench_list_insert, number=1)
+        
+        def bench_ll_prepend():
+            head = None
+            for i in range(n):
+                head = ll_prepend(head, i)
+        t_ll = timeit.timeit(bench_ll_prepend, number=1)
+        
+        results.append(("prepend", n, t_list_p, t_ll, t_list_p / t_ll if t_ll else 0))
+    
+    # Вывод в консоль и сохранение в CSV
+    print(f"{'Operation':<12} | {'n':<8} | {'list':<10} | {'deque/ll':<10} | {'ratio':<5}")
+    print("-" * 55)
+    
+    with open("data/lab10/bench.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["operation", "n", "list_time", "alt_time", "ratio"])
+        
+        for op, n, t1, t2, ratio in results:
+            print(f"{op:<12} | {n:<8} | {t1:<10.5f} | {t2:<10.5f} | {ratio:<5.1f}")
+            writer.writerow([op, n, f"{t1:.5f}", f"{t2:.5f}", f"{ratio:.1f}"])
 
 if __name__ == "__main__":
     main()
