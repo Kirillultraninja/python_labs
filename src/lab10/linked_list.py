@@ -3,105 +3,94 @@ class Node:
         self.value = value
         self.next = next
 
+def ll_from_list(values: list):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
 
-class SinglyLinkedList:
-    def __init__(self):
-        self.head = None
-        self._size = 0
+def ll_to_list(head) -> list:
+    res = []
+    cur = head
+    while cur:
+        res.append(cur.value)
+        cur = cur.next
+    return res
 
-    def append(self, value):
-        """Добавить элемент в конец списка"""
-        new_node = Node(value)
-        if self.head is None:
-            self.head = new_node
-        else:
-            current = self.head
-            while current.next is not None:
-                current = current.next
-            current.next = new_node
-        # ИСПРАВЛЕНО: увеличиваем размер
-        self._size += 1
+def ll_length(head) -> int:
+    count = 0
+    cur = head
+    while cur:
+        count += 1
+        cur = cur.next
+    return count
 
-    def prepend(self, value):
-        """Добавить элемент в начало списка"""
-        new_node = Node(value, next=self.head)
-        self.head = new_node
-        # ИСПРАВЛЕНО: обновляем размер
-        self._size += 1
+def ll_prepend(head, value):
+    return Node(value, head)
 
-    def insert(self, idx, value):
-        """Вставка по индексу."""
-        if idx < 0:
-            raise IndexError("negative index is not supported")
-        if idx == 0:
-            self.prepend(value)
-            return
-        current = self.head
-        # ИСПРАВЛЕНО: проверка выхода за границы
-        for _ in range(idx - 1):
-            if current is None:
-                raise IndexError("index out of range")
-            current = current.next
-        if current is None:
+def ll_append(head, value):
+    new_node = Node(value)
+    if not head:
+        return new_node
+    cur = head
+    while cur.next:
+        cur = cur.next
+    cur.next = new_node
+    return head
+
+def ll_insert(head, idx: int, value):
+    if idx < 0:
+        raise IndexError("negative index")
+    if idx == 0:
+        return ll_prepend(head, value)
+    cur = head
+    for _ in range(idx - 1):
+        if cur is None:
             raise IndexError("index out of range")
-        new_node = Node(value, next=current.next)
-        current.next = new_node
-        # ИСПРАВЛЕНО: увеличиваем размер
-        self._size += 1
+        cur = cur.next
+    if cur is None:
+        raise IndexError("index out of range")
+    cur.next = Node(value, cur.next)
+    return head
 
-    def remove(self, value):
-        """Удалить первое вхождение значения."""
-        if self.head is None:
-            raise ValueError("list is empty")
-        if self.head.value == value:
-            self.head = self.head.next
-            self._size -= 1
-            return
-        current = self.head
-        while current.next:
-            if current.next.value == value:
-                current.next = current.next.next
-                self._size -= 1
-                return
-            current = current.next
-        raise ValueError(f"value {value} not found")
+def ll_remove(head, value):
+    if not head:
+        raise ValueError("list is empty")
+    if head.value == value:
+        return head.next
+    cur = head
+    while cur.next:
+        if cur.next.value == value:
+            cur.next = cur.next.next
+            return head
+        cur = cur.next
+    raise ValueError(f"value {value} not found")
 
-    def reverse(self):
-        """Развернуть список на месте."""
-        prev = None
-        current = self.head
-        while current:
-            nxt = current.next
-            current.next = prev
-            prev = current
-            current = nxt
-        self.head = prev
+def ll_reverse(head):
+    prev = None
+    cur = head
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    return prev
 
-    def __iter__(self):
-        current = self.head
-        while current is not None:
-            yield current.value
-            current = current.next
+def ll_repr(head) -> str:
+    if not head: return "None"
+    parts = []
+    cur = head
+    while cur:
+        parts.append(f"[{cur.value}]")
+        cur = cur.next
+    parts.append("None")
+    return " -> ".join(parts)
 
-    def __len__(self):
-        # ИСПРАВЛЕНО: возвращаем актуальный размер
-        return self._size
-
-    def __repr__(self):
-        values = list(self)
-        return f"SinglyLinkedList({values})"
+# --- БЛОК ДЛЯ ПРОВЕРКИ ---
 if __name__ == "__main__":
     print("=== ТЕСТ СВЯЗНОГО СПИСКА ===")
-    ll = SinglyLinkedList()
-    ll.append(1)
-    ll.append(2)
-    ll.prepend(0)
-    ll.insert(2, 1.5)
-    print(f"Список после добавлений: {ll}")
-    print(f"Размер списка: {len(ll)}")
-    
-    ll.remove(1.5)
-    print(f"После удаления 1.5: {ll}")
-    
-    ll.reverse()
-    print(f"После разворота: {ll}")
+    head = ll_from_list([1, 2, 3])
+    head = ll_prepend(head, 0)
+    print('Список:', ll_repr(head))
+    head = ll_reverse(head)
+    print('Развернутый:', ll_repr(head))
